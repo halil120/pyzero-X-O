@@ -1,0 +1,88 @@
+from game_logic import *
+from pgzero.builtins import Actor
+from constants import *
+
+WIDTH = 480
+HEIGHT = 320
+TITLE = "tic-tac-toe"
+
+
+class Menu:
+    def __init__(self):
+        self.one_pl_actor=Actor(Textures.PLAYER1.value)
+        self.two_pl_actor=Actor(Textures.PLAYER2.value)
+        self.one_pl_actor.pos = (240,80)
+        self.two_pl_actor.pos = (240,200)
+    def draw_actors(self):
+        match game.game_status:
+            case StatesOfGame.MENU:
+                self.one_pl_actor.draw()
+                self.two_pl_actor.draw()
+    def when_prest(self,x,y):
+        if self.one_pl_actor.collidepoint((x,y)):
+            game.game_status=StatesOfGame.GAME
+        
+        
+game = Game()
+menu=Menu()
+        
+        
+def draw():
+    screen.clear()
+    backfront(screen)
+
+
+def on_mouse_up(pos, button):
+    x, y = pos
+    match game.game_status:
+        case StatesOfGame.MENU:
+            menu.when_prest(x,y)
+        case StatesOfGame.GAME:
+                ind_x, ind_y = game.move.pixel_to_index(x, y)
+                if 0 <= ind_x < Constants.SIZE_OF_BOARD and 0 <= ind_y < Constants.SIZE_OF_BOARD:
+                    game.plase_XO(ind_x, ind_y)
+                    game.froze_cell(ind_x,ind_y)
+
+
+def draw_board(board, screen):
+    x = Constants.SPASE_OF_SCREEN_X
+    for row in board:
+        y = Constants.SPASE_OF_SCREEN_Y
+        for col in row:
+            screen.blit(texture_give(col, game.move).value, (x, y))
+            y += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
+        x += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
+
+
+def texture_give(cell, turn):
+    match cell.state:
+        case StatesOfCell.CROSS | StatesOfCell.NOUGHT:
+            if cell.is_frozen:
+                match cell.state:
+                    case StatesOfCell.NOUGHT:
+                        return Textures.O
+                    case StatesOfCell.CROSS:
+                        return Textures.X
+            else:
+                match turn.turn:
+                    case Turns.PLAYER1:
+                        return Textures.X
+                    case Turns.PLAYER2:
+                        return Textures.O
+        case _:
+            return Textures.EMPTY
+
+
+def backfront(screen):
+    screen.fill((50, 90, 190))
+    match game.game_status:
+        case StatesOfGame.MENU:
+            menu.draw_actors()
+        case StatesOfGame.GAME:
+            draw_board(game.board, screen)
+        case StatesOfGame.VICTORY:
+            pass
+        case StatesOfGame.DEFEAT:
+            pass
+        
+        
