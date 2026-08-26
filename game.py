@@ -9,26 +9,29 @@ TITLE = "tic-tac-toe"
 
 class Menu:
     def __init__(self):
-        self.one_pl_actor=Actor(Textures.PLAYER1.value)
-        self.two_pl_actor=Actor(Textures.PLAYER2.value)
-        self.one_pl_actor.pos = (240,80)
-        self.two_pl_actor.pos = (240,200)
+        self.one_pl_actor = Actor(Textures.PLAYER1.value)
+        self.two_pl_actor = Actor(Textures.PLAYER2.value)
+        self.one_pl_actor.pos = (240, 80)
+        self.two_pl_actor.pos = (240, 200)
+
     def draw_actors(self):
         match game.game_status:
             case StatesOfGame.MENU:
                 self.one_pl_actor.draw()
                 self.two_pl_actor.draw()
-    def when_prest(self,x,y):
-        if self.one_pl_actor.collidepoint((x,y)):
-            game.game_status=StatesOfGame.GAME
-        
-        
+
+    def when_prest(self, x, y):
+        if self.two_pl_actor.collidepoint((x, y)):
+            game.game_status = StatesOfGame.GAME
+
+
 game = Game()
-menu=Menu()
-        
-        
+menu = Menu()
+
+
 def draw():
     screen.clear()
+    game.thincs_after_game()
     backfront(screen)
 
 
@@ -36,12 +39,29 @@ def on_mouse_up(pos, button):
     x, y = pos
     match game.game_status:
         case StatesOfGame.MENU:
-            menu.when_prest(x,y)
+            menu.when_prest(x, y)
         case StatesOfGame.GAME:
-                ind_x, ind_y = game.move.pixel_to_index(x, y)
-                if 0 <= ind_x < Constants.SIZE_OF_BOARD and 0 <= ind_y < Constants.SIZE_OF_BOARD:
-                    game.plase_XO(ind_x, ind_y)
-                    game.froze_cell(ind_x,ind_y)
+            ind_x, ind_y = game.move.pixel_to_index(x, y)
+            if (
+                0 <= ind_x < Constants.SIZE_OF_BOARD
+                and 0 <= ind_y < Constants.SIZE_OF_BOARD
+            ):
+                game.plase_XO(ind_x, ind_y)
+                game.froze_cell(ind_x, ind_y)
+            match game.get_vinner(StatesOfCell.CROSS):
+                case StatesOfCell.CROSS:
+                    game.game_status = StatesOfGame.VICTORY
+                case False:
+                    game.game_status = StatesOfGame.DEFEAT
+            match game.get_vinner(StatesOfCell.NOUGHT):
+                case StatesOfCell.NOUGHT:
+                    game.game_status = StatesOfGame.VICTORY
+                case False:
+                    game.game_status = StatesOfGame.DEFEAT
+
+        case StatesOfGame.VICTORY | StatesOfGame.DEFEAT:
+            if button:
+                game.game_status = StatesOfGame.MENU
 
 
 def draw_board(board, screen):
@@ -81,8 +101,29 @@ def backfront(screen):
         case StatesOfGame.GAME:
             draw_board(game.board, screen)
         case StatesOfGame.VICTORY:
-            pass
+            match game.move.turn:
+                case Turns.PLAYER1:
+                    draw_board(game.board, screen)
+                    screen.draw.text(
+                        "surcle vins",
+                        center=(240, 160),
+                        fontsize=75,
+                        color=(200, 230, 55),
+                    )
+                case Turns.PLAYER2:
+                    draw_board(game.board, screen)
+                    screen.draw.text(
+                        "x-ses vins",
+                        center=(240, 160),
+                        fontsize=75,
+                        color=(200, 230, 55),
+                    )
+
         case StatesOfGame.DEFEAT:
-            pass
-        
-        
+            draw_board(game.board, screen)
+            screen.draw.text(
+                "tie",
+                center=(240, 160),
+                fontsize=75,
+                color=(200, 230, 55),
+            )
