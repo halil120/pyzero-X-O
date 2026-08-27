@@ -30,6 +30,7 @@ class Textures(Enum):
 
 class StatesOfGame(Enum):
     MENU = auto()
-    GAME = auto()
+    GAME2PL = auto()
+    GAME1PL=auto()
     VICTORY = auto()
     DEFEAT = auto()

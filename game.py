@@ -22,7 +22,7 @@ class Menu:
 
     def when_prest(self, x, y):
         if self.two_pl_actor.collidepoint((x, y)):
-            game.game_status = StatesOfGame.GAME
+            game.game_status = StatesOfGame.GAME2PL
 
 
 game = Game()
@@ -31,7 +31,6 @@ menu = Menu()
 
 def draw():
     screen.clear()
-    game.thincs_after_game()
     backfront(screen)
 
 
@@ -40,28 +39,35 @@ def on_mouse_up(pos, button):
     match game.game_status:
         case StatesOfGame.MENU:
             menu.when_prest(x, y)
-        case StatesOfGame.GAME:
+        case StatesOfGame.GAME2PL:
             ind_x, ind_y = game.move.pixel_to_index(x, y)
+            is_turn=False
             if (
                 0 <= ind_x < Constants.SIZE_OF_BOARD
                 and 0 <= ind_y < Constants.SIZE_OF_BOARD
             ):
-                game.plase_XO(ind_x, ind_y)
-                game.froze_cell(ind_x, ind_y)
+                is_turn=game.plase_XO(ind_x, ind_y)
+                if is_turn:
+                    game.froze_cell(ind_x, ind_y)
+                
             match game.get_vinner(StatesOfCell.CROSS):
                 case StatesOfCell.CROSS:
                     game.game_status = StatesOfGame.VICTORY
-                case False:
-                    game.game_status = StatesOfGame.DEFEAT
+                    return
             match game.get_vinner(StatesOfCell.NOUGHT):
                 case StatesOfCell.NOUGHT:
                     game.game_status = StatesOfGame.VICTORY
-                case False:
+            match game.is_draw():
+                case True:
                     game.game_status = StatesOfGame.DEFEAT
+                    
+            if is_turn:
+                game.change_turn()
 
         case StatesOfGame.VICTORY | StatesOfGame.DEFEAT:
             if button:
                 game.game_status = StatesOfGame.MENU
+                game.thincs_after_game()
 
 
 def draw_board(board, screen):
@@ -98,14 +104,14 @@ def backfront(screen):
     match game.game_status:
         case StatesOfGame.MENU:
             menu.draw_actors()
-        case StatesOfGame.GAME:
+        case StatesOfGame.GAME2PL:
             draw_board(game.board, screen)
         case StatesOfGame.VICTORY:
             match game.move.turn:
                 case Turns.PLAYER1:
                     draw_board(game.board, screen)
                     screen.draw.text(
-                        "surcle vins",
+                        "x-ses vins",
                         center=(240, 160),
                         fontsize=75,
                         color=(200, 230, 55),
@@ -113,7 +119,7 @@ def backfront(screen):
                 case Turns.PLAYER2:
                     draw_board(game.board, screen)
                     screen.draw.text(
-                        "x-ses vins",
+                        "surcle vins",
                         center=(240, 160),
                         fontsize=75,
                         color=(200, 230, 55),

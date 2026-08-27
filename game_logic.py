@@ -1,5 +1,5 @@
 from constants import *
-
+from random import randint
 
 class Cell:
     def __init__(self):
@@ -41,14 +41,14 @@ class Game:
 
     def plase_XO(self, x, y):
         if self.board[x][y].is_frozen:
-            return
+            return False
         match self.move.turn:
             case Turns.PLAYER1:
                 self.board[x][y].state = StatesOfCell.CROSS
-                self.change_turn()
             case Turns.PLAYER2:
                 self.board[x][y].state = StatesOfCell.NOUGHT
-                self.change_turn()
+        print(self.ai_move())
+        return True
         # self.board[x][y].is_frozen=True
 
     def froze_cell(self, x, y):
@@ -61,16 +61,22 @@ class Game:
             case Turns.PLAYER2:
                 self.move.turn = Turns.PLAYER1
 
-    def get_vinner(self, player):
-
-        for lst in self.board:
+    def get_vinner(self, player,expect_cord=False):
+        
+        board=self.board
+        if expect_cord:
+            ex,ey=expect_cord
+            board=self.board[::]
+            # board[ex][ey].state=
+        
+        for lst in board:
             if all(True if item.state == player else False for item in lst):
                 return player
 
         for x in range(Constants.SIZE_OF_BOARD):
             l = []
             for y in range(Constants.SIZE_OF_BOARD):
-                if self.board[y][x].state == player:
+                if board[y][x].state == player:
                     l.append(True)
                 else:
                     l.append(False)
@@ -80,24 +86,38 @@ class Game:
         J = []
         L = []
         for x, y in [(0, 0), (1, 1), (2, 2)]:
-            if self.board[x][y].state == player:
+            if board[x][y].state == player:
                 L.append(True)
         for x, y in [(0, 2), (1, 1), (2, 0)]:
-            if self.board[x][y].state == player:
+            if board[x][y].state == player:
                 J.append(True)
         if len(J) == 3 or len(L) == 3:
             return player
 
+    def is_draw(self):
         l = []
         for x in range(Constants.SIZE_OF_BOARD):
             for y in range(Constants.SIZE_OF_BOARD):
                 if self.board[y][x].state != StatesOfCell.EMPTY:
                     l.append(None)
         if len(l) == 9:
-            return False
+            return True
 
     def thincs_after_game(self):
         match self.game_status:
             case StatesOfGame.MENU:
                 self.board = Board()
                 self.move = Move()
+                
+    def ai_move(self):
+        empty_cells=filter(lambda i: isinstance(i,tuple),((row,col) if self.board[row][col].state==StatesOfCell.EMPTY else False for col in range(Constants.SIZE_OF_BOARD) for row in range(Constants.SIZE_OF_BOARD)))
+        for x,y in empty_cells:
+            if self.get_vinner(StatesOfCell.CROSS,(x,y))==StatesOfCell.CROSS:
+                self.board[x][y].state=StatesOfCell.NOUGHT
+                return
+        x=randint(0,Constants.SIZE_OF_BOARD)
+        y=randint(0,Constants.SIZE_OF_BOARD)
+        self.board[x][y].state=StatesOfCell.NOUGHT
+        return
+        
+        
