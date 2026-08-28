@@ -1,5 +1,7 @@
 from constants import *
 from random import randint
+from copy import deepcopy
+
 
 class Cell:
     def __init__(self):
@@ -47,9 +49,7 @@ class Game:
                 self.board[x][y].state = StatesOfCell.CROSS
             case Turns.PLAYER2:
                 self.board[x][y].state = StatesOfCell.NOUGHT
-        print(self.ai_move())
         return True
-        # self.board[x][y].is_frozen=True
 
     def froze_cell(self, x, y):
         self.board[x][y].is_frozen = True
@@ -61,14 +61,14 @@ class Game:
             case Turns.PLAYER2:
                 self.move.turn = Turns.PLAYER1
 
-    def get_vinner(self, player,expect_cord=False):
-        
-        board=self.board
+    def get_vinner(self, player, expect_cord=False):
+
+        board = self.board
         if expect_cord:
-            ex,ey=expect_cord
-            board=self.board[::]
-            # board[ex][ey].state=
-        
+            ex, ey = expect_cord
+            board = deepcopy(self.board)
+            board[ex][ey].state = player
+
         for lst in board:
             if all(True if item.state == player else False for item in lst):
                 return player
@@ -98,7 +98,7 @@ class Game:
         l = []
         for x in range(Constants.SIZE_OF_BOARD):
             for y in range(Constants.SIZE_OF_BOARD):
-                if self.board[y][x].state != StatesOfCell.EMPTY:
+                if self.board[x][y].state != StatesOfCell.EMPTY:
                     l.append(None)
         if len(l) == 9:
             return True
@@ -108,16 +108,43 @@ class Game:
             case StatesOfGame.MENU:
                 self.board = Board()
                 self.move = Move()
-                
+
     def ai_move(self):
-        empty_cells=filter(lambda i: isinstance(i,tuple),((row,col) if self.board[row][col].state==StatesOfCell.EMPTY else False for col in range(Constants.SIZE_OF_BOARD) for row in range(Constants.SIZE_OF_BOARD)))
-        for x,y in empty_cells:
-            if self.get_vinner(StatesOfCell.CROSS,(x,y))==StatesOfCell.CROSS:
-                self.board[x][y].state=StatesOfCell.NOUGHT
+        empty_cells = list(
+            filter(
+                lambda i: isinstance(i, tuple),
+                (
+                    (
+                        (row, col)
+                        if self.board[row][col].state == StatesOfCell.EMPTY
+                        else False
+                    )
+                    for col in range(Constants.SIZE_OF_BOARD)
+                    for row in range(Constants.SIZE_OF_BOARD)
+                ),
+            )
+        )
+        for x, y in empty_cells:
+            if (
+                self.get_vinner(StatesOfCell.NOUGHT, (x, y)) == StatesOfCell.NOUGHT
+                and not self.board[x][y].is_frozen
+            ):
+                self.plase_XO(x, y)
+                self.froze_cell(x, y)
                 return
-        x=randint(0,Constants.SIZE_OF_BOARD)
-        y=randint(0,Constants.SIZE_OF_BOARD)
-        self.board[x][y].state=StatesOfCell.NOUGHT
+        for x, y in empty_cells:
+            if (
+                self.get_vinner(StatesOfCell.CROSS, (x, y)) == StatesOfCell.CROSS
+                and not self.board[x][y].is_frozen
+            ):
+                self.plase_XO(x, y)
+                self.froze_cell(x, y)
+                return
+        x = randint(0, Constants.SIZE_OF_BOARD - 1)
+        y = randint(0, Constants.SIZE_OF_BOARD - 1)
+        while self.board[x][y].is_frozen:
+            x = randint(0, Constants.SIZE_OF_BOARD - 1)
+            y = randint(0, Constants.SIZE_OF_BOARD - 1)
+        self.plase_XO(x, y)
+        self.froze_cell(x, y)
         return
-        
-        

@@ -23,6 +23,8 @@ class Menu:
     def when_prest(self, x, y):
         if self.two_pl_actor.collidepoint((x, y)):
             game.game_status = StatesOfGame.GAME2PL
+        elif self.one_pl_actor.collidepoint((x, y)):
+            game.game_status = StatesOfGame.GAME1PL
 
 
 game = Game()
@@ -34,6 +36,15 @@ def draw():
     backfront(screen)
 
 
+def update():
+    match game.game_status:
+        case StatesOfGame.GAME1PL:
+            if game.move.turn == Turns.PLAYER2:
+                game.ai_move()
+                if check_state_after_game():
+                    game.change_turn()
+
+
 def on_mouse_up(pos, button):
     x, y = pos
     match game.game_status:
@@ -41,28 +52,33 @@ def on_mouse_up(pos, button):
             menu.when_prest(x, y)
         case StatesOfGame.GAME2PL:
             ind_x, ind_y = game.move.pixel_to_index(x, y)
-            is_turn=False
+            is_turn = False
             if (
                 0 <= ind_x < Constants.SIZE_OF_BOARD
                 and 0 <= ind_y < Constants.SIZE_OF_BOARD
             ):
-                is_turn=game.plase_XO(ind_x, ind_y)
+                is_turn = game.plase_XO(ind_x, ind_y)
                 if is_turn:
                     game.froze_cell(ind_x, ind_y)
-                
-            match game.get_vinner(StatesOfCell.CROSS):
-                case StatesOfCell.CROSS:
-                    game.game_status = StatesOfGame.VICTORY
-                    return
-            match game.get_vinner(StatesOfCell.NOUGHT):
-                case StatesOfCell.NOUGHT:
-                    game.game_status = StatesOfGame.VICTORY
-            match game.is_draw():
-                case True:
-                    game.game_status = StatesOfGame.DEFEAT
-                    
-            if is_turn:
+            check_state_after_game()
+
+            if is_turn and game.game_status == StatesOfGame.GAME2PL:
                 game.change_turn()
+
+        case StatesOfGame.GAME1PL:
+
+            if game.move.turn == Turns.PLAYER1:
+                ind_x, ind_y = game.move.pixel_to_index(x, y)
+                is_turn = False
+                if (
+                    0 <= ind_x < Constants.SIZE_OF_BOARD
+                    and 0 <= ind_y < Constants.SIZE_OF_BOARD
+                ):
+                    is_turn = game.plase_XO(ind_x, ind_y)
+                    if is_turn:
+                        game.froze_cell(ind_x, ind_y)
+                if check_state_after_game():
+                    game.change_turn()
 
         case StatesOfGame.VICTORY | StatesOfGame.DEFEAT:
             if button:
@@ -78,6 +94,22 @@ def draw_board(board, screen):
             screen.blit(texture_give(col, game.move).value, (x, y))
             y += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
         x += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
+
+
+def check_state_after_game():
+    match game.get_vinner(StatesOfCell.NOUGHT):
+        case StatesOfCell.NOUGHT:
+            game.game_status = StatesOfGame.VICTORY
+            return False
+    match game.get_vinner(StatesOfCell.CROSS):
+        case StatesOfCell.CROSS:
+            game.game_status = StatesOfGame.VICTORY
+            return False
+    match game.is_draw():
+        case True:
+            game.game_status = StatesOfGame.DEFEAT
+            return False
+    return True
 
 
 def texture_give(cell, turn):
@@ -104,7 +136,7 @@ def backfront(screen):
     match game.game_status:
         case StatesOfGame.MENU:
             menu.draw_actors()
-        case StatesOfGame.GAME2PL:
+        case StatesOfGame.GAME2PL | StatesOfGame.GAME1PL:
             draw_board(game.board, screen)
         case StatesOfGame.VICTORY:
             match game.move.turn:
