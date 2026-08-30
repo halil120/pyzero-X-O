@@ -12,8 +12,8 @@ class Cell:
 class Board:
     def __init__(self):
         self.board = [
-            [Cell() for _ in range(Constants.SIZE_OF_BOARD)]
-            for _ in range(Constants.SIZE_OF_BOARD)
+            [Cell() for _ in range(IntConstants.SIZE_OF_BOARD)]
+            for _ in range(IntConstants.SIZE_OF_BOARD)
         ]
 
     def __iter__(self):
@@ -28,10 +28,10 @@ class Move:
         self.turn = Turns.PLAYER1
 
     def pixel_to_index(self, x, y):
-        x -= Constants.SPASE_OF_SCREEN_X
-        y -= Constants.SPASE_OF_SCREEN_Y
-        x //= Constants.SIZE_PICTURE
-        y //= Constants.SIZE_PICTURE
+        x -= IntConstants.SPASE_OF_SCREEN_X
+        y -= IntConstants.SPASE_OF_SCREEN_Y
+        x //= IntConstants.SIZE_PICTURE
+        y //= IntConstants.SIZE_PICTURE
         return x, y
 
 
@@ -73,9 +73,9 @@ class Game:
             if all(True if item.state == player else False for item in lst):
                 return player
 
-        for x in range(Constants.SIZE_OF_BOARD):
+        for x in range(IntConstants.SIZE_OF_BOARD):
             l = []
-            for y in range(Constants.SIZE_OF_BOARD):
+            for y in range(IntConstants.SIZE_OF_BOARD):
                 if board[y][x].state == player:
                     l.append(True)
                 else:
@@ -96,8 +96,8 @@ class Game:
 
     def is_draw(self):
         l = []
-        for x in range(Constants.SIZE_OF_BOARD):
-            for y in range(Constants.SIZE_OF_BOARD):
+        for x in range(IntConstants.SIZE_OF_BOARD):
+            for y in range(IntConstants.SIZE_OF_BOARD):
                 if self.board[x][y].state != StatesOfCell.EMPTY:
                     l.append(None)
         if len(l) == 9:
@@ -119,8 +119,8 @@ class Game:
                         if self.board[row][col].state == StatesOfCell.EMPTY
                         else False
                     )
-                    for col in range(Constants.SIZE_OF_BOARD)
-                    for row in range(Constants.SIZE_OF_BOARD)
+                    for col in range(IntConstants.SIZE_OF_BOARD)
+                    for row in range(IntConstants.SIZE_OF_BOARD)
                 ),
             )
         )
@@ -140,11 +140,11 @@ class Game:
                 self.plase_XO(x, y)
                 self.froze_cell(x, y)
                 return
-        x = randint(0, Constants.SIZE_OF_BOARD - 1)
-        y = randint(0, Constants.SIZE_OF_BOARD - 1)
+        x = randint(0, IntConstants.SIZE_OF_BOARD - 1)
+        y = randint(0, IntConstants.SIZE_OF_BOARD - 1)
         while self.board[x][y].is_frozen:
-            x = randint(0, Constants.SIZE_OF_BOARD - 1)
-            y = randint(0, Constants.SIZE_OF_BOARD - 1)
+            x = randint(0, IntConstants.SIZE_OF_BOARD - 1)
+            y = randint(0, IntConstants.SIZE_OF_BOARD - 1)
         self.plase_XO(x, y)
         self.froze_cell(x, y)
         return

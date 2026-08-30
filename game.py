@@ -54,15 +54,13 @@ def on_mouse_up(pos, button):
             ind_x, ind_y = game.move.pixel_to_index(x, y)
             is_turn = False
             if (
-                0 <= ind_x < Constants.SIZE_OF_BOARD
-                and 0 <= ind_y < Constants.SIZE_OF_BOARD
+                0 <= ind_x < IntConstants.SIZE_OF_BOARD
+                and 0 <= ind_y < IntConstants.SIZE_OF_BOARD
             ):
                 is_turn = game.plase_XO(ind_x, ind_y)
                 if is_turn:
                     game.froze_cell(ind_x, ind_y)
-            check_state_after_game()
-
-            if is_turn and game.game_status == StatesOfGame.GAME2PL:
+            if check_state_after_game():
                 game.change_turn()
 
         case StatesOfGame.GAME1PL:
@@ -71,8 +69,8 @@ def on_mouse_up(pos, button):
                 ind_x, ind_y = game.move.pixel_to_index(x, y)
                 is_turn = False
                 if (
-                    0 <= ind_x < Constants.SIZE_OF_BOARD
-                    and 0 <= ind_y < Constants.SIZE_OF_BOARD
+                    0 <= ind_x < IntConstants.SIZE_OF_BOARD
+                    and 0 <= ind_y < IntConstants.SIZE_OF_BOARD
                 ):
                     is_turn = game.plase_XO(ind_x, ind_y)
                     if is_turn:
@@ -87,13 +85,13 @@ def on_mouse_up(pos, button):
 
 
 def draw_board(board, screen):
-    x = Constants.SPASE_OF_SCREEN_X
+    x = IntConstants.SPASE_OF_SCREEN_X
     for row in board:
-        y = Constants.SPASE_OF_SCREEN_Y
+        y = IntConstants.SPASE_OF_SCREEN_Y
         for col in row:
             screen.blit(texture_give(col, game.move).value, (x, y))
-            y += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
-        x += Constants.SIZE_PICTURE + Constants.SPASE_BETWEN_PICTURES
+            y += IntConstants.SIZE_PICTURE + IntConstants.SPASE_BETWEN_PICTURES
+        x += IntConstants.SIZE_PICTURE + IntConstants.SPASE_BETWEN_PICTURES
 
 
 def check_state_after_game():
@@ -132,7 +130,7 @@ def texture_give(cell, turn):
 
 
 def backfront(screen):
-    screen.fill((50, 90, 190))
+    screen.fill(ColorsConstants.BACK_FILL_SCREEN.value)
     match game.game_status:
         case StatesOfGame.MENU:
             menu.draw_actors()
@@ -143,18 +141,18 @@ def backfront(screen):
                 case Turns.PLAYER1:
                     draw_board(game.board, screen)
                     screen.draw.text(
-                        "x-ses vins",
+                        "X wins",
                         center=(240, 160),
                         fontsize=75,
-                        color=(200, 230, 55),
+                        color=ColorsConstants.TEXT_COLOR.value,
                     )
                 case Turns.PLAYER2:
                     draw_board(game.board, screen)
                     screen.draw.text(
-                        "surcle vins",
+                        "O wins",
                         center=(240, 160),
                         fontsize=75,
-                        color=(200, 230, 55),
+                        color=ColorsConstants.TEXT_COLOR.value,
                     )
 
         case StatesOfGame.DEFEAT:
@@ -163,5 +161,5 @@ def backfront(screen):
                 "tie",
                 center=(240, 160),
                 fontsize=75,
-                color=(200, 230, 55),
+                color=ColorsConstants.TEXT_COLOR.value,
             )
